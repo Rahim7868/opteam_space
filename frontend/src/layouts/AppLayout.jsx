@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import NotificationBell from '../components/NotificationBell'
 import sfciLogo from '../assets/Sfcibanklogo.png'
 

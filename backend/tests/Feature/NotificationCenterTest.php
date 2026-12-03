@@ -234,6 +234,7 @@ class NotificationCenterTest extends TestCase
             'email' => strtolower($name).'-'.uniqid().'@opteam.test',
             'password' => 'password',
             'is_active' => $active,
+            'must_change_password' => false,
         ]);
 
         foreach ($permissions as $permissionName) {

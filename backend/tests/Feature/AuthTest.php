@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,11 +13,13 @@ class AuthTest extends TestCase
 
     public function test_active_user_can_login_and_fetch_profile(): void
     {
-        User::factory()->create([
+        $role = Role::create(['libelle' => 'Agent']);
+        User::create([
+            'nom' => 'Agent actif',
             'email' => 'admin@opteam.test',
             'password' => 'password',
-            'role' => 'admin',
-            'status' => 'active',
+            'role_id' => $role->id,
+            'is_active' => true,
         ]);
 
         $login = $this->postJson('/api/auth/login', [
@@ -34,10 +37,11 @@ class AuthTest extends TestCase
 
     public function test_inactive_user_cannot_login(): void
     {
-        User::factory()->create([
+        User::create([
+            'nom' => 'Agent inactif',
             'email' => 'inactive@opteam.test',
             'password' => 'password',
-            'status' => 'inactive',
+            'is_active' => false,
         ]);
 
         $this->postJson('/api/auth/login', [

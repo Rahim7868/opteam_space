@@ -24,6 +24,7 @@ class UserActivationTest extends TestCase
             'password' => 'admin-password',
             'role_id' => $role->id,
             'is_active' => true,
+            'must_change_password' => false,
         ]);
 
         $user = User::create([

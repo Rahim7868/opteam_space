@@ -66,6 +66,7 @@ class ExportMetadataTest extends TestCase
             'nom' => 'Administrateur Test',
             'email' => 'export-metadata@example.test',
             'password' => 'password',
+            'must_change_password' => false,
         ]);
 
         Excel::fake();

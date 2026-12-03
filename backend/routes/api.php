@@ -32,11 +32,17 @@ Route::middleware('throttle:5,10')->group(function () {
 });
 
 // ── Auth protégée ─────────────────────────────────────────────
+// Ces routes restent accessibles pendant le changement obligatoire du mot de passe.
 Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/auth/me',      [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
+});
+
+// Toutes les autres routes authentifiées nécessitent un mot de passe déjà changé.
+Route::middleware(['auth:sanctum', 'password.changed'])->group(function () {
+
     Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
 
     // ── Notifications ─────────────────────────────────────────

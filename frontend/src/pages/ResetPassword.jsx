@@ -1,5 +1,5 @@
 import { KeyRound, ArrowLeft } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import api, { getApiError } from '../api/client'
 import ErrorAlert from '../components/ErrorAlert'
@@ -7,33 +7,24 @@ import ErrorAlert from '../components/ErrorAlert'
 export default function ResetPassword() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const emailFromLink = searchParams.get('email') || ''
+  const token = searchParams.get('token')
 
-  const [form, setForm] = useState({
-    email: '',
+  const [form, setForm] = useState(() => ({
+    email: emailFromLink,
     password: '',
     password_confirmation: ''
-  })
-  const [error, setError] = useState('')
+  }))
+  const [error, setError] = useState(() => (
+    !emailFromLink || !token ? 'Lien de réinitialisation invalide ou expiré' : ''
+  ))
   const [success, setSuccess] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-
-  useEffect(() => {
-    const email = searchParams.get('email')
-    const token = searchParams.get('token')
-    
-    if (!email || !token) {
-      setError('Lien de réinitialisation invalide ou expiré')
-    } else {
-      setForm(prev => ({ ...prev, email }))
-    }
-  }, [searchParams])
 
   async function submit(e) {
     e.preventDefault()
     setSubmitting(true)
     setError('')
-
-    const token = searchParams.get('token')
 
     if (!token) {
       setError('Token de réinitialisation manquant')
@@ -42,7 +33,7 @@ export default function ResetPassword() {
     }
 
     try {
-      const response = await api.post('/password/reset', {
+      await api.post('/password/reset', {
         email: form.email,
         token,
         password: form.password,

@@ -1,37 +1,5 @@
 import { Eye, X } from 'lucide-react'
 
-export function formatDate(value) {
-  if (!value) return '—'
-  try {
-    const d = new Date(value)
-    if (isNaN(d.getTime())) return String(value)
-    return d.toLocaleString('fr-FR', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  } catch {
-    return String(value)
-  }
-}
-
-export function formatDateOnly(value) {
-  if (!value) return '—'
-  try {
-    const d = new Date(value)
-    if (isNaN(d.getTime())) return String(value)
-    return d.toLocaleDateString('fr-FR', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    })
-  } catch {
-    return String(value)
-  }
-}
-
 export default function DetailModal({
   isOpen,
   open,

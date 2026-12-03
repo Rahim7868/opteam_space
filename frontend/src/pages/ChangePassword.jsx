@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getApiError } from '../api/client'
 import ErrorAlert from '../components/ErrorAlert'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 
 export default function ChangePassword() {
   const { changePassword, user } = useAuth()

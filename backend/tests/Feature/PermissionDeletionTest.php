@@ -122,6 +122,7 @@ class PermissionDeletionTest extends TestCase
             'nom' => 'Test ' . $identifier,
             'email' => $identifier . '@opteam.test',
             'password' => 'password',
+            'must_change_password' => false,
         ], $attributes));
     }
 

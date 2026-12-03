@@ -1,28 +1,23 @@
-import { LogIn, Mail, Lock } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { Eye, EyeOff, LogIn, Mail, Lock } from 'lucide-react'
+import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { getApiError } from '../api/client'
 import ErrorAlert from '../components/ErrorAlert'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import sfciLogo from '../assets/Sfcibanklogo.png'
 
 export default function Login() {
   const { login, user } = useAuth()
   const navigate = useNavigate()
 
-  const [form, setForm] = useState({ email: '', password: '' })
-  const [remember, setRemember] = useState(false)
+  const [form, setForm] = useState(() => ({
+    email: localStorage.getItem('remembered_email') || '',
+    password: '',
+  }))
+  const [remember, setRemember] = useState(() => Boolean(localStorage.getItem('remembered_email')))
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-
-  // Restaurer l'email si "Se souvenir de moi" était actif
-  useEffect(() => {
-    const rememberedEmail = localStorage.getItem('remembered_email')
-    if (rememberedEmail) {
-      setForm(prev => ({ ...prev, email: rememberedEmail }))
-      setRemember(true)
-    }
-  }, [])
 
   if (user && !user.must_change_password) return <Navigate to="/" replace />
   if (user && user.must_change_password) return <Navigate to="/change-password" replace />
@@ -99,17 +94,27 @@ export default function Login() {
 
           {/* Mot de passe */}
           <div>
-            <label className="block text-sm font-medium text-slate-700">Mot de passe</label>
+            <label htmlFor="login-password" className="block text-sm font-medium text-slate-700">Mot de passe</label>
             <div className="relative mt-1">
               <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
-                className="w-full rounded-lg border border-slate-300 py-2.5 pl-10 pr-3 text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                type="password"
+                id="login-password"
+                className="w-full rounded-lg border border-slate-300 py-2.5 pl-10 pr-10 text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                type={showPassword ? 'text' : 'password'}
                 placeholder="••••••••"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 required
               />
+              <button
+                type="button"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
             </div>
           </div>
 

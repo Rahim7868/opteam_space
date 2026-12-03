@@ -163,6 +163,7 @@ class BureauChangeBulkActionsTest extends TestCase
             'nom' => 'Bulk operator',
             'email' => uniqid('bulk-', true) . '@opteam.test',
             'password' => 'password',
+            'must_change_password' => false,
         ]);
 
         foreach ($permissions as $permissionName) {

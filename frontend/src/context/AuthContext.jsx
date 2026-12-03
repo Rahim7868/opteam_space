@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import api from '../api/client'
-
-const AuthContext = createContext(null)
+import { AuthContext } from './authContext'
 
 function safeParseUser(value) {
   try {
@@ -16,13 +15,13 @@ export function AuthProvider({ children }) {
   const [token, setToken]     = useState(() => localStorage.getItem('opteam_token'))
   const [user, setUser]       = useState(() => safeParseUser(localStorage.getItem('opteam_user')))
   const [loading, setLoading] = useState(!!token)
-  const isMountedRef = useRef(true)
 
   // Écouter l'événement auth:logout émis par l'intercepteur axios
   useEffect(() => {
     function handleForceLogout() {
       setToken(null)
       setUser(null)
+      setLoading(false)
       localStorage.removeItem('opteam_token')
       localStorage.removeItem('opteam_user')
     }
@@ -32,31 +31,30 @@ export function AuthProvider({ children }) {
   }, [])
 
   useEffect(() => {
-    isMountedRef.current = true
-    if (!token) { setLoading(false); return }
+    if (!token) return
 
+    let isCurrentRequest = true
     const controller = new AbortController()
 
     api.get('/auth/me', { signal: controller.signal })
       .then(({ data }) => {
-        if (!isMountedRef.current) return
+        if (!isCurrentRequest) return
         const userData = data?.data ?? data
         setUser(userData)
         localStorage.setItem('opteam_user', JSON.stringify(userData))
       })
-      .catch(() => {
-        if (!isMountedRef.current) return
-        setToken(null)
-        setUser(null)
-        localStorage.removeItem('opteam_token')
-        localStorage.removeItem('opteam_user')
+      .catch((error) => {
+        if (!isCurrentRequest || controller.signal.aborted) return
+        if (error.response?.status !== 401) {
+          console.error('Impossible de restaurer la session utilisateur.', error)
+        }
       })
       .finally(() => {
-        if (isMountedRef.current) setLoading(false)
+        if (isCurrentRequest) setLoading(false)
       })
 
     return () => {
-      isMountedRef.current = false
+      isCurrentRequest = false
       controller.abort()
     }
   }, [token])
@@ -130,8 +128,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export function useAuth() {
-  return useContext(AuthContext)
 }

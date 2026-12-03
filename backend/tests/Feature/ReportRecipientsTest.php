@@ -163,6 +163,7 @@ class ReportRecipientsTest extends TestCase
             'nom' => 'Test manager',
             'email' => uniqid('manager-', true) . '@example.test',
             'password' => 'password',
+            'must_change_password' => false,
         ]);
     }
 

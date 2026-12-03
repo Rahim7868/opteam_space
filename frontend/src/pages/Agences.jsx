@@ -7,7 +7,8 @@ import IconActionButton from '../components/IconActionButton'
 import ErrorAlert from '../components/ErrorAlert'
 import SuccessAlert from '../components/SuccessAlert'
 import PageHeader from '../components/PageHeader'
-import DetailModal, { formatDate } from '../components/DetailModal'
+import DetailModal from '../components/DetailModal'
+import { formatDate } from '../components/dateFormatters'
 
 const emptyForm = { libelle: '', adresse: '', telephone: '', email: '' }
 

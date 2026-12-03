@@ -17,7 +17,7 @@ export default function ForgotPassword() {
     setSuccess(false)
 
     try {
-      const response = await api.post('/password/email', { email })
+      await api.post('/password/email', { email })
 
       setSuccess(true)
       setEmail('')

@@ -2,16 +2,18 @@ import { Building2, Check, CheckCircle, ClipboardList, Clock, Edit, Eye, Message
 import { useEffect, useRef, useState } from 'react'
 import api, { getApiError } from '../api/client'
 import ConfirmModal from '../components/ConfirmModal'
-import DetailModal, { formatDate, formatDateOnly } from '../components/DetailModal'
+import DetailModal from '../components/DetailModal'
+import { formatDate, formatDateOnly } from '../components/dateFormatters'
 import ErrorAlert from '../components/ErrorAlert'
 import FormModal from '../components/FormModal'
 import IconActionButton from '../components/IconActionButton'
-import ModificationReviewModal, { FIXING_FIELD_LABELS } from '../components/ModificationReviewModal'
+import ModificationReviewModal from '../components/ModificationReviewModal'
+import { FIXING_FIELD_LABELS } from '../components/modificationReviewLabels'
 import PageHeader from '../components/PageHeader'
 import { RejectReasonModal, ViewReasonModal } from '../components/RejectReasonModal'
 import StatusBadge from '../components/StatusBadge'
 import SuccessAlert from '../components/SuccessAlert'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 
 const emptyFixingForm = {
   date_fixing: new Date().toISOString().slice(0, 10),

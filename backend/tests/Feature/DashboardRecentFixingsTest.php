@@ -80,6 +80,7 @@ class DashboardRecentFixingsTest extends TestCase
             'nom' => $prefix,
             'email' => uniqid($prefix . '-', true) . '@opteam.test',
             'password' => 'password',
+            'must_change_password' => false,
         ]);
     }
 

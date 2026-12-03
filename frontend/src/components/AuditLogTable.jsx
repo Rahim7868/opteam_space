@@ -7,7 +7,7 @@ import ErrorAlert from './ErrorAlert'
 import IconActionButton from './IconActionButton'
 import PageHeader from './PageHeader'
 import SuccessAlert from './SuccessAlert'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 
 const DELETE_PERMISSION_BY_CATEGORY = {
   'user-actions': 'supprimer_audit_actions_utilisateurs',

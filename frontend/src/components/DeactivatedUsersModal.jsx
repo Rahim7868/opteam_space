@@ -2,7 +2,7 @@ import { Search, ToggleLeft, UserX, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import api, { getApiError } from '../api/client'
 import IconActionButton from './IconActionButton'
-import { formatDate } from './DetailModal'
+import { formatDate } from './dateFormatters'
 
 export default function DeactivatedUsersModal({ open, onClose, onActivate }) {
   const [users, setUsers]     = useState([])

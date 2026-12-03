@@ -79,6 +79,7 @@ class AuditLogDeletionTest extends TestCase
             'nom' => 'Audit operator',
             'email' => uniqid('audit-', true) . '@opteam.test',
             'password' => 'password',
+            'must_change_password' => false,
         ]);
 
         foreach ($permissions as $permissionName) {

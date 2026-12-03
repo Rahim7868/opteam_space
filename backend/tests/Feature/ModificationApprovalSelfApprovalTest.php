@@ -99,6 +99,7 @@ class ModificationApprovalSelfApprovalTest extends TestCase
             'email' => uniqid('approval-', true) . '@opteam.test',
             'password' => 'password',
             'role_id' => $role->id,
+            'must_change_password' => false,
         ]);
 
         foreach ($permissionNames as $permissionName) {

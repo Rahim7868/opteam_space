@@ -19,6 +19,7 @@ class AuditLogViewPermissionTest extends TestCase
             'nom' => 'Audit viewer',
             'email' => uniqid('audit-view-', true) . '@opteam.test',
             'password' => 'password',
+            'must_change_password' => false,
         ]);
         Sanctum::actingAs($user);
 
@@ -37,6 +38,7 @@ class AuditLogViewPermissionTest extends TestCase
             'nom' => 'Audit viewer',
             'email' => uniqid('audit-login-', true) . '@opteam.test',
             'password' => 'password',
+            'must_change_password' => false,
         ]);
         $permission = Permission::firstOrCreate(['libelle' => 'consulter_audits']);
         $user->permissionsDirectes()->attach($permission->id);

@@ -2,8 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\BureauChange;
 use App\Models\Fixing;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -13,22 +14,9 @@ class FixingWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_agent_creates_pending_fixing_for_own_bureau(): void
+    public function test_agent_creates_pending_fixing_for_the_authenticated_user(): void
     {
-        $bureau = BureauChange::create([
-            'numero_ordre' => 'BC001',
-            'designation' => 'Central',
-            'numero_agrement' => 'AGR-TEST',
-            'representant_legal' => 'John Doe',
-            'contact' => '0102030405',
-            'addresse' => 'Paris',
-        ]);
-
-        $agent = User::factory()->create([
-            'role' => 'agent',
-            'bureau_change_id' => $bureau->numero_ordre,
-        ]);
-
+        $agent = $this->createUser('Agent', ['creer_fixing']);
         Sanctum::actingAs($agent);
 
         $this->postJson('/api/fixings', [
@@ -36,120 +24,75 @@ class FixingWorkflowTest extends TestCase
             'devise' => 'EUR',
             'cours' => 10.84,
         ])->assertCreated()
-            ->assertJsonPath('data.status', 'pending')
-            ->assertJsonPath('data.user_id', $agent->id)
-            ->assertJsonPath('data.bureau_change_id', $bureau->numero_ordre);
+            ->assertJsonPath('data.statut', 'en_attente')
+            ->assertJsonPath('data.createur.id', $agent->id);
     }
 
     public function test_admin_can_approve_and_reject_pending_fixings(): void
     {
-        $bureau = BureauChange::create([
-            'numero_ordre' => 'BC001',
-            'designation' => 'Central',
-            'numero_agrement' => 'AGR-TEST',
-            'representant_legal' => 'John Doe',
-            'contact' => '0102030405',
-            'addresse' => 'Paris',
-        ]);
-
-        $agent = User::factory()->create([
-            'role' => 'agent',
-            'bureau_change_id' => $bureau->numero_ordre,
-        ]);
-
-        $admin = User::factory()->create([
-            'role' => 'admin',
-        ]);
-
-        $toApprove = Fixing::create([
-            'user_id' => $agent->id,
-            'bureau_change_id' => $bureau->numero_ordre,
-            'date_fixing' => '2026-05-29',
-            'devise' => 'EUR',
-            'cours' => 10.84,
-        ]);
-
-        $toReject = Fixing::create([
-            'user_id' => $agent->id,
-            'bureau_change_id' => $bureau->numero_ordre,
-            'date_fixing' => '2026-05-29',
-            'devise' => 'USD',
-            'cours' => 9.97,
-        ]);
+        $agent = $this->createUser('Agent');
+        $admin = $this->createUser('Admin', ['valider_fixing', 'rejeter_fixing']);
+        $toApprove = $this->createFixing($agent, 'EUR', '2026-05-29', 10.84);
+        $toReject = $this->createFixing($agent, 'USD', '2026-05-29', 9.97);
 
         Sanctum::actingAs($admin);
 
-        $this->postJson("/api/fixings/{$toApprove->id}/approve")
+        $this->postJson("/api/fixings/{$toApprove->id}/valider")
             ->assertOk()
-            ->assertJsonPath('data.status', 'approved');
+            ->assertJsonPath('fixing.statut', 'valide');
 
-        $this->postJson("/api/fixings/{$toReject->id}/reject", [
-            'rejection_reason' => 'Cours incorrect',
+        $this->postJson("/api/fixings/{$toReject->id}/rejeter", [
+            'commentaire' => 'Cours incorrect',
         ])->assertOk()
-            ->assertJsonPath('data.status', 'rejected')
-            ->assertJsonPath('data.rejection_reason', 'Cours incorrect');
+            ->assertJsonPath('fixing.statut', 'rejete')
+            ->assertJsonPath('fixing.commentaire', 'Cours incorrect');
     }
 
-    public function test_fixing_variation_is_calculated_from_previous_same_currency_fixing(): void
+    public function test_fixing_variation_uses_the_previous_fixing_for_the_same_currency(): void
     {
-        $bureau = BureauChange::create([
-            'numero_ordre' => 'BC001',
-            'designation' => 'Central',
-            'numero_agrement' => 'AGR-TEST',
-            'representant_legal' => 'John Doe',
-            'contact' => '0102030405',
-            'addresse' => 'Paris',
-        ]);
+        $agent = $this->createUser('Agent');
+        $admin = $this->createUser('Admin', ['consulter_fixing']);
 
-        $agent = User::factory()->create([
-            'role' => 'agent',
-            'bureau_change_id' => $bureau->numero_ordre,
-        ]);
-
-        $admin = User::factory()->create([
-            'role' => 'admin',
-        ]);
-
-        Fixing::create([
-            'user_id' => $agent->id,
-            'bureau_change_id' => $bureau->numero_ordre,
-            'date_fixing' => '2026-06-01',
-            'devise' => 'USD',
-            'cours' => 8650,
-        ]);
-
-        $increase = Fixing::create([
-            'user_id' => $agent->id,
-            'bureau_change_id' => $bureau->numero_ordre,
-            'date_fixing' => '2026-06-02',
-            'devise' => 'USD',
-            'cours' => 8720,
-        ]);
-
-        $decrease = Fixing::create([
-            'user_id' => $agent->id,
-            'bureau_change_id' => $bureau->numero_ordre,
-            'date_fixing' => '2026-06-03',
-            'devise' => 'USD',
-            'cours' => 8600,
-        ]);
-
-        Fixing::create([
-            'user_id' => $agent->id,
-            'bureau_change_id' => $bureau->numero_ordre,
-            'date_fixing' => '2026-06-02',
-            'devise' => 'EUR',
-            'cours' => 9000,
-        ]);
+        $this->createFixing($agent, 'USD', '2026-06-01', 8650);
+        $increase = $this->createFixing($agent, 'USD', '2026-06-02', 8720);
+        $decrease = $this->createFixing($agent, 'USD', '2026-06-03', 8600);
+        $this->createFixing($agent, 'EUR', '2026-06-02', 9000);
 
         Sanctum::actingAs($admin);
 
-        $this->getJson("/api/fixings/{$increase->id}")
+        $fixings = collect($this->getJson('/api/fixings')
             ->assertOk()
-            ->assertJsonPath('data.variation', 70);
+            ->json('data'))
+            ->keyBy('id');
 
-        $this->getJson("/api/fixings/{$decrease->id}")
-            ->assertOk()
-            ->assertJsonPath('data.variation', -120);
+        $this->assertEquals(70, $fixings[$increase->id]['variation']);
+        $this->assertEquals(-120, $fixings[$decrease->id]['variation']);
+    }
+
+    private function createUser(string $roleName, array $permissionNames = []): User
+    {
+        $role = Role::create(['libelle' => $roleName]);
+        $permissions = collect($permissionNames)
+            ->map(fn (string $libelle) => Permission::firstOrCreate(['libelle' => $libelle]));
+        $role->permissions()->sync($permissions->pluck('id')->all());
+
+        return User::create([
+            'nom' => $roleName,
+            'email' => strtolower($roleName) . '-' . uniqid() . '@opteam.test',
+            'password' => 'password',
+            'role_id' => $role->id,
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+    }
+
+    private function createFixing(User $creator, string $currency, string $date, float $rate): Fixing
+    {
+        return Fixing::create([
+            'date_fixing' => $date,
+            'devise' => $currency,
+            'cours' => $rate,
+            'created_by' => $creator->id,
+        ]);
     }
 }

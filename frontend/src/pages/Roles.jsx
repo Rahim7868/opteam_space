@@ -8,8 +8,9 @@ import ErrorAlert from '../components/ErrorAlert'
 import SuccessAlert from '../components/SuccessAlert'
 import PageHeader from '../components/PageHeader'
 import ViewPermissionsModal from '../components/ViewPermissionsModal'
-import DetailModal, { formatDate } from '../components/DetailModal'
-import { useAuth } from '../context/AuthContext'
+import DetailModal from '../components/DetailModal'
+import { formatDate } from '../components/dateFormatters'
+import { useAuth } from '../context/useAuth'
 
 const emptyForm = { libelle: '', permission_ids: [] }
 

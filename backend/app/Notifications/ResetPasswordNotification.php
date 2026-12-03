@@ -24,9 +24,11 @@ class ResetPasswordNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        // Construire l'URL vers le frontend React
-        $frontendUrl = env('FRONTEND_URL', 'http://localhost:5173');
-        $url = $frontendUrl . '/reset-password?token=' . $this->token . '&email=' . urlencode($notifiable->getEmailForPasswordReset());
+        $frontendUrl = rtrim((string) config('app.frontend_url'), '/');
+        $url = $frontendUrl . '/reset-password?' . http_build_query([
+            'token' => $this->token,
+            'email' => $notifiable->getEmailForPasswordReset(),
+        ]);
 
         return (new MailMessage)
             ->subject('Réinitialisation de votre mot de passe - OPTEAM_SPACE')
